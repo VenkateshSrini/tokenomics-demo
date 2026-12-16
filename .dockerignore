@@ -1,0 +1,14 @@
+.venv
+.git
+.env
+.tokenomics
+outputs
+tests
+docs
+scratch
+examples
+__pycache__
+*.pyc
+.ruff_cache
+.pytest_cache
+**/tests

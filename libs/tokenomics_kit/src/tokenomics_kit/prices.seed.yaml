@@ -1,0 +1,66 @@
+# Verified seed price table (read-only, packaged).
+# Provenance: Anthropic prices read from https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-16
+# (per-million-token list prices; Sonnet 5.5 and Opus 5.5 cache hits are 0.05x input; Haiku 5.5 is priced by
+# prompt length with a 100,000-token threshold). Bedrock global = same list price and regional +10% per
+# Anthropic's cloud-platform pricing note and secondary price trackers; the AWS pricing page itself could not be
+# fetched when the seed was compiled, so Bedrock values are DERIVED, not read from AWS.
+# Models not in the table (e.g. Fable/Mythos) are simply unpriced.
+schema: 1
+currency: USD
+unit: per_million_tokens
+origin: seed
+fetched_at: "2026-12-16T00:00:00Z"
+expires_at: null
+source_url: "https://platform.claude.com/docs/en/about-claude/pricing"
+notes: >
+  Anthropic API list prices. Amazon Bedrock *global* endpoints charge the same list price;
+  *regional* endpoints add a 10% premium (see bedrock block). AWS remains the billing authority
+  for Bedrock: re-check https://aws.amazon.com/bedrock/pricing/ before quoting numbers externally.
+bedrock:
+  global_multiplier: 1.0
+  regional_multiplier: 1.10
+models:
+  - match: "claude-opus-5-5"          # substring of model_id; longest match wins
+    providers: [anthropic, bedrock]   # Bedrock ids look like "anthropic.claude-opus-5-5"
+    input: 4.00
+    output: 20.00
+    cache_write_5m: 5.00
+    cache_write_1h: 8.00
+    cache_read: 0.20
+  - match: "claude-sonnet-5-5"
+    providers: [anthropic, bedrock]
+    input: 2.00
+    output: 10.00
+    cache_write_5m: 2.50
+    cache_write_1h: 4.00
+    cache_read: 0.10
+  - match: "claude-haiku-5-5"
+    providers: [anthropic, bedrock]
+    input: 0.10                       # prompts up to 100,000 tokens
+    output: 0.50
+    cache_write_5m: 0.125
+    cache_write_1h: 0.20
+    cache_read: 0.01
+    long_prompt:                      # a request whose prompt (input + cache read + cache write tokens) exceeds this
+      over_tokens: 100000
+      input: 0.50
+      output: 2.50
+      cache_write_5m: 0.625
+      cache_write_1h: 1.00
+      cache_read: 0.05
+  - match: "fake-strong"              # synthetic: FAKE_LLM only. NOT real prices.
+    providers: [any]
+    synthetic: true
+    input: 3.00
+    output: 15.00
+    cache_write_5m: 3.75
+    cache_write_1h: 6.00
+    cache_read: 0.30
+  - match: "fake-fast"
+    providers: [any]
+    synthetic: true
+    input: 0.30
+    output: 1.50
+    cache_write_5m: 0.375
+    cache_write_1h: 0.60
+    cache_read: 0.03
